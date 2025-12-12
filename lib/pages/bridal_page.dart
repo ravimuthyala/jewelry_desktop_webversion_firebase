@@ -1,37 +1,48 @@
 import 'package:flutter/material.dart';
-import '../web_app.dart';
-
+import 'package:jewelry_desktop/pages/widgets/site_chrome.dart';
+import 'package:jewelry_desktop/data/catalog.dart'; // ✅ demoProductDetails()
+import 'widgets/product_card.dart';
+import 'package:jewelry_desktop/models/product_detail.dart';
 class BridalPage extends StatelessWidget {
   const BridalPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final products = demoBridalProducts(); // create in web_app.dart
+
+    // ✅ Use ProductDetail for PDP navigation
+    final all = demoProductDetails();
+    final bridal = all.where((p) {
+      final c = p.category.toLowerCase();
+      return c.contains("bridal") || c.contains("wedding") || c.contains("set");
+    }).toList();
 
     return Scaffold(
       backgroundColor: cs.surface,
       body: Column(
         children: [
-          const DesktopHeader(),
+          const SiteHeader(),
           Expanded(
             child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _TopHero(
-                      title: "Bridal Sets",
-                      subtitle: "Wedding-ready kundan, polki & pearl sets — photo-ready finish.",
-                      asset: "assets/images/bridal.jpg",
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const _TopHero(
+                          title: "Bridal Sets",
+                          subtitle: "Wedding-ready kundan, polki & pearl sets — photo-ready finish.",
+                          asset: "images/bridal_jewelry.png",
+                        ),
+                        const SizedBox(height: 16),
+                        _ProductGrid(details: bridal),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    _ProductGrid(products: products),
-                    const SizedBox(height: 20),
-                    const DesktopFooter(),
-                  ],
-                ),
+                  ),
+                  const SiteFooter(),
+                ],
               ),
             ),
           )
@@ -86,8 +97,11 @@ class _TopHero extends StatelessWidget {
             child: SizedBox(
               width: 420,
               height: 160,
-              child: Image.asset(asset, fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.image_outlined, size: 54))),
+              child: Image.asset(
+                asset,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.image_outlined, size: 54)),
+              ),
             ),
           ),
         ],
@@ -125,8 +139,8 @@ class _Pill extends StatelessWidget {
 }
 
 class _ProductGrid extends StatelessWidget {
-  final List<Product> products;
-  const _ProductGrid({required this.products});
+  final List<ProductDetail> details;
+  const _ProductGrid({required this.details});
 
   @override
   Widget build(BuildContext context) {
@@ -135,14 +149,14 @@ class _ProductGrid extends StatelessWidget {
       return GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        itemCount: products.length,
+        itemCount: details.length,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: cols,
           crossAxisSpacing: 14,
           mainAxisSpacing: 14,
           childAspectRatio: 0.84,
         ),
-        itemBuilder: (context, i) => ProductCard(product: products[i], tall: true),
+        itemBuilder: (context, i) => ProductCard(detail: details[i], tall: true),
       );
     });
   }

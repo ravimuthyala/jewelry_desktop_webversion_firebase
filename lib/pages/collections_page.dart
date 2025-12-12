@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
-import '../web_app.dart';
-import 'build_a_set_page.dart';
+
+import 'package:jewelry_desktop/pages/widgets/site_chrome.dart';
+import 'package:jewelry_desktop/pages/build_a_set_page.dart';
+import 'package:jewelry_desktop/pages/product_details_page.dart';
+import 'widgets/product_card.dart';
+import 'package:jewelry_desktop/models/product_detail.dart';
+import 'package:jewelry_desktop/data/catalog.dart'; // ✅ demoProductDetails()
 
 class CollectionsPage extends StatefulWidget {
   const CollectionsPage({super.key});
@@ -13,25 +18,33 @@ class _CollectionsPageState extends State<CollectionsPage> {
   final moods = const ["Festive", "Workwear", "Bridal", "Daily", "Boho"];
   String selectedMood = "Festive";
 
+  void _openPdp(ProductDetail detail) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => ProductDetailsPage(product: detail)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    // Demo collections (you can replace with API later)
     final collections = _demoCollections();
 
-    // Demo trending list (reuse your ProductCard)
-    final trending = demoNewArrivals(); // ensure this is public in web_app.dart
+    // ✅ Use details so Add-to-bag + card click navigates to PDP everywhere.
+    final allDetails = demoProductDetails();
 
-    // Simple mood filter for collections (optional)
+    // Simple mood filter for collection cards
     final filteredCollections = collections.where((c) => c.moods.contains(selectedMood)).toList();
+
+    // "Trending in collections" = pick some items from your details list
+    final trending = allDetails.take(10).toList(); // tweak selection later if needed
 
     return Scaffold(
       backgroundColor: cs.surface,
       body: Column(
         children: [
-          const DesktopHeader(),
+          const SiteHeader(),
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
@@ -39,7 +52,6 @@ class _CollectionsPageState extends State<CollectionsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Title
                     Text(
                       "Collections",
                       style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
@@ -51,13 +63,11 @@ class _CollectionsPageState extends State<CollectionsPage> {
                     ),
                     const SizedBox(height: 16),
 
-                    // 1) Featured Collection Banner
                     _FeaturedCollectionBanner(
                       title: "Festive Glam",
                       subtitle: "Kundan + pearls with premium finish — wedding & party ready.",
                       asset: "assets/images/collection_festive.jpg",
                       onTap: () {
-                        // Later: navigate to a dedicated collection listing page
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text("Open Festive Glam collection")),
                         );
@@ -66,7 +76,6 @@ class _CollectionsPageState extends State<CollectionsPage> {
 
                     const SizedBox(height: 16),
 
-                    // 3) Mood Tabs (chips)
                     _MoodTabs(
                       moods: moods,
                       selected: selectedMood,
@@ -75,7 +84,6 @@ class _CollectionsPageState extends State<CollectionsPage> {
 
                     const SizedBox(height: 14),
 
-                    // 2) Collections Grid
                     LayoutBuilder(
                       builder: (context, c) {
                         final cols = c.maxWidth >= 1180 ? 3 : (c.maxWidth >= 860 ? 2 : 1);
@@ -87,12 +95,11 @@ class _CollectionsPageState extends State<CollectionsPage> {
                             crossAxisCount: cols,
                             crossAxisSpacing: 14,
                             mainAxisSpacing: 14,
-                            childAspectRatio: 2.35, // wide card
+                            childAspectRatio: 2.35,
                           ),
                           itemBuilder: (_, i) => _CollectionWideCard(
                             data: filteredCollections[i],
                             onTap: () {
-                              // Later: navigate to collection page with filtered products
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text("Open ${filteredCollections[i].title}")),
                               );
@@ -104,7 +111,6 @@ class _CollectionsPageState extends State<CollectionsPage> {
 
                     const SizedBox(height: 18),
 
-                    // 4) Trending in Collections (horizontal slider)
                     _SectionHeader(
                       title: "Trending in Collections",
                       subtitle: "Best picks across moods — restocked often.",
@@ -112,20 +118,23 @@ class _CollectionsPageState extends State<CollectionsPage> {
                       onTap: () {},
                     ),
                     const SizedBox(height: 12),
+
                     SizedBox(
-                      height: 320, // enough for tall product cards
+                      height: 440, // ✅ same vibe as home "New Arrivals" tall cards
                       child: _HorizontalFadeList(
                         itemCount: trending.length,
                         itemBuilder: (context, i) => SizedBox(
                           width: 300,
-                          child: ProductCard(product: trending[i], tall: true),
+                          child: ProductCard(
+                            detail: trending[i],
+                            tall: true,
+                          ),
                         ),
                       ),
                     ),
 
                     const SizedBox(height: 18),
 
-                    // 5) Build Your Look CTA
                     _BuildYourLookCta(
                       onBuild: () {
                         Navigator.of(context).push(
@@ -135,7 +144,7 @@ class _CollectionsPageState extends State<CollectionsPage> {
                     ),
 
                     const SizedBox(height: 20),
-                    const DesktopFooter(),
+                    const SiteFooter(),
                   ],
                 ),
               ),
@@ -186,7 +195,7 @@ class _FeaturedCollectionBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _Badge(text: "Featured"),
+                    const _Badge(text: "Featured"),
                     const SizedBox(height: 10),
                     Text(
                       title,
@@ -385,8 +394,6 @@ class _HorizontalFadeList extends StatelessWidget {
           separatorBuilder: (_, __) => const SizedBox(width: 12),
           itemBuilder: itemBuilder,
         ),
-
-        // left fade
         Positioned(
           left: 0,
           top: 0,
@@ -404,8 +411,6 @@ class _HorizontalFadeList extends StatelessWidget {
             ),
           ),
         ),
-
-        // right fade
         Positioned(
           right: 0,
           top: 0,
@@ -455,10 +460,7 @@ class _BuildYourLookCta extends StatelessWidget {
         children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                "Build Your Look",
-                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
-              ),
+              Text("Build Your Look", style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
               Text(
                 "Pick a necklace → match earrings → add bangles. We’ll suggest combos that look like a designer set.",
@@ -545,7 +547,7 @@ class _TagPill extends StatelessWidget {
 }
 
 /// ---------------------------
-/// Section header (local copy)
+/// Section header
 /// ---------------------------
 class _SectionHeader extends StatelessWidget {
   final String title;

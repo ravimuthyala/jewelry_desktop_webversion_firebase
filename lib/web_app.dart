@@ -1,6 +1,7 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-
+import 'pages/widgets/product_card.dart';
+import 'package:jewelry_desktop/data/catalog.dart'; // has demoProductDetailsNewArrivals()
+// class ProductDetail
 import 'pages/shop_new_page.dart';
 import 'pages/build_a_set_page.dart';
 import 'pages/category_page.dart';
@@ -9,443 +10,35 @@ import 'pages/jewelry/earrings_page.dart';
 import 'pages/jewelry/necklace_page.dart';
 import 'pages/jewelry/bangles_page.dart';
 import 'pages/jewelry/kundan_page.dart';
-import 'pages/jewelry/oxidized_page.dart';
 import 'pages/jewelry/rings_page.dart';
 import 'pages/jewelry/anklets_page.dart';
 
 import 'pages/bridal_page.dart';
 import 'pages/accessories_page.dart';
 import 'pages/collections_page.dart';
-import 'pages/customization_page.dart';
-import 'pages/auth/login_page.dart';
-import 'pages/auth/register_page.dart';
+import 'pages/widgets/page_shell.dart';
 
 class WebHomePage extends StatelessWidget {
   const WebHomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      body: Column(
-        children: [
-          const DesktopHeader(),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                children: const [
-                  _HeroSection(),
-                  _CategorySection(),
-                  _FeaturedRow(),
-                  _BestsellersGrid(),
-                  _FestiveBanner(),
-                  _BuildASetSection(),
-                  _ReviewsStrip(),
-                  DesktopFooter(),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// --------------------
-/// Desktop Header (menu centered)
-/// --------------------
-class DesktopHeader extends StatelessWidget {
-  const DesktopHeader({super.key});
-
-  void _goHome(BuildContext context) {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const WebHomePage()),
-      (route) => false,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Material(
-      elevation: 2,
+    return PageShell(
+      padding: EdgeInsets.zero, // home already uses internal padding
       child: Column(
-        children: [
-          // Utility bar
-          Container(
-            height: 34,
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            color: Colors.white,
-            child: Row(
-              children: [
-                Text(
-                  "Free shipping over ₹999 • Easy returns • COD available",
-                  style: theme.textTheme.labelMedium,
-                ),
-                const Spacer(),
-                TextButton(onPressed: () {}, child: const Text("Track Order")),
-                TextButton(onPressed: () {}, child: const Text("Support")),
-                const SizedBox(width: 8),
-                FilledButton.tonal(
-                  onPressed: () {},
-                  child: const Text("WhatsApp"),
-                ),
-              ],
-            ),
-          ),
-
-          // Main header (2 rows)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            child: LayoutBuilder(
-              builder: (context, c) {
-                final rightWidth = c.maxWidth < 900 ? c.maxWidth : 540.0;
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Row 1: Logo left + search/icons right
-                    Row(
-                      children: [
-                        InkWell(
-                          borderRadius: BorderRadius.circular(16),
-                          onTap: () => _goHome(context),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  gradient: const LinearGradient(
-                                    colors: [Color(0xFFF5D48A), Color(0xFFE39AAE)],
-                                  ),
-                                ),
-                                child: const Icon(Icons.auto_awesome, size: 20),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                "Luxe & Gleam",
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Spacer(),
-                        SizedBox(
-                          width: rightWidth,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              SizedBox(
-                                width: c.maxWidth < 900 ? 260 : 360,
-                                child: TextField(
-                                  decoration: InputDecoration(
-                                    hintText: "Search earrings, kundan, bangles...",
-                                    prefixIcon: const Icon(Icons.search),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    isDense: true,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              IconButton(
-                                onPressed: () {},
-                                icon: const Icon(Icons.favorite_border),
-                              ),
-                              const _AuthMenuButton(),
-
-                              Stack(
-                                children: [
-                                  IconButton(
-                                    onPressed: () {},
-                                    icon: const Icon(Icons.shopping_bag_outlined),
-                                  ),
-                                  Positioned(
-                                    right: 8,
-                                    top: 8,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: theme.colorScheme.primary,
-                                        borderRadius: BorderRadius.circular(999),
-                                      ),
-                                      child: Text(
-                                        "2",
-                                        style: theme.textTheme.labelSmall?.copyWith(
-                                          color: theme.colorScheme.onPrimary,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    // Row 2: Menu centered full width
-                    Center(
-                      child: Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 10,
-                        runSpacing: 8,
-                        children: [
-                          TextButton(onPressed: () => _goHome(context), child: const Text("Home")),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const NecklacePage()),
-                            ),
-                            child: const Text("Necklace"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const EarringsPage()),
-                            ),
-                            child: const Text("Earrings"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const RingsPage()),
-                            ),
-                            child: const Text("Rings"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const KundanPage()),
-                            ),
-                            child: const Text("Kundan"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const OxidizedPage()),
-                            ),
-                            child: const Text("Oxidized"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const AnkletsPage()),
-                            ),
-                            child: const Text("Anklets"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const BanglesPage()),
-                            ),
-                            child: const Text("Bangles"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const BridalPage()),
-                            ),
-                            child: const Text("Bridal"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const CollectionsPage()),
-                            ),
-                            child: const Text("Collection"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const AccessoriesPage()),
-                            ),
-                            child: const Text("Accessories"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const BuildASetPage()),
-                            ),
-                            child: const Text("Build a Set"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const CustomizationPage()),
-                            ),
-                            child: const Text("Customization"),
-                          ),
-                          // If you want Sale in nav:
-                          // TextButton(
-                          //   onPressed: () => Navigator.of(context).push(
-                          //     MaterialPageRoute(builder: (_) => const SalePage()),
-                          //   ),
-                          //   child: const Text("Sale"),
-                          // ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
+        children: const [
+          _HeroSection(),
+          _CategorySection(),
+          _FeaturedRow(),
+          _BestsellersGrid(),
+          _FestiveBanner(),
+          _BuildASetSection(),
+          _ReviewsStrip(),
         ],
       ),
     );
   }
 }
- class _AuthMenuButton extends StatelessWidget {
-  const _AuthMenuButton();
-
-  Future<void> _open(BuildContext context, Offset topLeft, Size size) async {
-    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
-
-    await showMenu(
-      context: context,
-      position: RelativeRect.fromLTRB(
-        topLeft.dx,
-        topLeft.dy + size.height + 8,
-        overlay.size.width - (topLeft.dx + size.width),
-        0,
-      ),
-      color: Colors.transparent,
-      elevation: 0,
-      items: [
-        PopupMenuItem(
-          enabled: false,
-          padding: EdgeInsets.zero,
-          child: _AuthMenuCard(
-            onLogin: () {
-              Navigator.pop(context); // close dropdown
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
-            },
-            onRegister: () {
-              Navigator.pop(context); // close dropdown
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterPage()));
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Builder(
-      builder: (ctx) => IconButton(
-        tooltip: "Login / Register",
-        icon: const Icon(Icons.person_outline),
-        onPressed: () {
-          final box = ctx.findRenderObject() as RenderBox;
-          final overlay = Overlay.of(ctx).context.findRenderObject() as RenderBox;
-          final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
-          _open(ctx, topLeft, box.size);
-        },
-      ),
-    );
-  }
-}
-
-class _AuthMenuCard extends StatelessWidget {
-  final VoidCallback onLogin;
-  final VoidCallback onRegister;
-
-  const _AuthMenuCard({required this.onLogin, required this.onRegister});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        width: 340,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: cs.surface,
-          border: Border.all(color: cs.outlineVariant.withOpacity(0.65)),
-          boxShadow: const [
-            BoxShadow(blurRadius: 24, offset: Offset(0, 14), color: Color(0x22000000)),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text("Account", style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
-            const SizedBox(height: 10),
-
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                color: cs.surfaceContainerHighest,
-                border: Border.all(color: cs.outlineVariant.withOpacity(0.55)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.person_add_alt_1_outlined),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      "New user",
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w900),
-                    ),
-                  ),
-                  FilledButton.tonal(
-                    onPressed: onRegister,
-                    child: const Text("Register"),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                color: cs.surfaceContainerHighest,
-                border: Border.all(color: cs.outlineVariant.withOpacity(0.55)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.login_rounded),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      "Existing user",
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w900),
-                    ),
-                  ),
-                  FilledButton(
-                    onPressed: onLogin,
-                    child: const Text("Login"),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 10),
-            Text(
-              "Tip: Use Google/Facebook/PayPal for faster checkout.",
-              style: theme.textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
- 
 /// --------------------
 /// Hero section
 /// --------------------
@@ -1074,10 +667,9 @@ class _FeaturedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
+    final cs = Theme.of(context).colorScheme;
 
-    final products = demoNewArrivals();
+    final details = demoProductDetailsNewArrivals(); // ✅ ProductDetail list
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 10, 24, 8),
@@ -1100,14 +692,12 @@ class _FeaturedRow extends StatelessWidget {
                 ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.only(left: 2, right: 2),
-                  itemCount: products.length,
+                  itemCount: details.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 14),
-                  itemBuilder: (context, i) {
-                    return SizedBox(
-                      width: 290,
-                      child: ProductCard(product: products[i], tall: true),
-                    );
-                  },
+                  itemBuilder: (context, i) => SizedBox(
+                    width: 290,
+                    child: ProductCard(detail: details[i], tall: true), // ✅ navigates
+                  ),
                 ),
                 Positioned(
                   left: 0,
@@ -1151,7 +741,6 @@ class _FeaturedRow extends StatelessWidget {
     );
   }
 }
-
 /// --------------------
 /// Bestsellers Grid (RE-ADDED)
 /// --------------------
@@ -1160,7 +749,7 @@ class _BestsellersGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final products = demoProducts();
+    final details = demoProductDetails(); // ✅ ProductDetail list
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
@@ -1180,15 +769,14 @@ class _BestsellersGrid extends StatelessWidget {
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: products.length,
+                itemCount: details.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: cols,
                   crossAxisSpacing: 22,
                   mainAxisSpacing: 22,
-                  mainAxisExtent: 520, // ✅ increase if you want bigger tiles
+                  mainAxisExtent: 520,
                 ),
-
-                itemBuilder: (context, i) => ProductCard(product: products[i], tall: true),
+                itemBuilder: (context, i) => ProductCard(detail: details[i], tall: true), // ✅ navigates
               );
             },
           ),
@@ -1197,6 +785,7 @@ class _BestsellersGrid extends StatelessWidget {
     );
   }
 }
+
 
 /// --------------------
 /// Festive Banner (RE-ADDED)
@@ -1765,127 +1354,9 @@ class Product {
   });
 }
 
-class ProductCard extends StatelessWidget {
-  final Product product;
-  final bool tall;
-  const ProductCard({super.key, required this.product, this.tall = false});
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
-    final discount = max(0, (100 - (product.price / product.mrp * 100)).round());
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(26),
-      onTap: () {},
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          color: cs.surfaceContainerHighest,
-          border: Border.all(color: cs.outlineVariant.withOpacity(0.45)),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(26),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AspectRatio(
-                aspectRatio: tall ? 1.20 : 1.35,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Container(
-                        margin: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(22),
-                          color: cs.surface,
-                          border: Border.all(color: cs.outlineVariant.withOpacity(0.5)),
-                        ),
-                        child: const Center(child: Icon(Icons.image_outlined, size: 46)),
-                      ),
-                    ),
-                    Positioned(top: 14, left: 14, child: _Badge(text: product.badge)),
-                    Positioned(
-                      top: 10,
-                      right: 10,
-                      child: IconButton.filledTonal(
-                        onPressed: () {},
-                        icon: const Icon(Icons.favorite_border),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 10),
-                    Text(
-                      product.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      product.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Text(
-                          "₹${product.price}",
-                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          "₹${product.mrp}",
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: cs.onSurfaceVariant,
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          "$discount% OFF",
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w900,
-                            color: cs.primary,
-                          ),
-                        ),
-                        const Spacer(),
-                        _RatingPill(rating: product.rating),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 46,
-                      child: FilledButton.icon(
-                        onPressed: () {},
-                        icon: const Icon(Icons.shopping_bag_outlined, size: 18),
-                        label: const Text("Add to Bag"),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 int productGridColumns(double maxWidth) {
   // bigger tiles (you can tweak)
   if (maxWidth >= 1200) return 3;
@@ -2120,132 +1591,4 @@ class _OrnamentPatternPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// --------------------
-/// Desktop Footer
-/// --------------------
-class DesktopFooter extends StatelessWidget {
-  const DesktopFooter({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      margin: const EdgeInsets.only(top: 24),
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 18,
-            runSpacing: 10,
-            children: const [
-              _TrustChip(icon: Icons.verified_outlined, label: "Quality promise"),
-              _TrustChip(icon: Icons.local_shipping_outlined, label: "Fast shipping"),
-              _TrustChip(icon: Icons.cached_rounded, label: "Easy returns"),
-              _TrustChip(icon: Icons.lock_outline, label: "Secure payments"),
-            ],
-          ),
-          const SizedBox(height: 18),
-          const Divider(),
-          const SizedBox(height: 18),
-          LayoutBuilder(
-            builder: (context, c) {
-              final isNarrow = c.maxWidth < 900;
-              return Wrap(
-                spacing: 48,
-                runSpacing: 22,
-                children: [
-                  _FooterCol(
-                    title: "Shop",
-                    items: const ["Earrings", "Necklaces", "Bangles", "Rings", "Anklets", "Bridal", "Sale"],
-                  ),
-                  _FooterCol(title: "Help", items: const ["Shipping", "Returns", "Size Guide", "Track Order", "Contact"]),
-                  _FooterCol(title: "Company", items: const ["About", "Craftsmanship", "Store Locator", "Careers", "Press"]),
-                  SizedBox(
-                    width: isNarrow ? c.maxWidth : 320,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Newsletter", style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                decoration: InputDecoration(
-                                  hintText: "Email address",
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                                  isDense: true,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            FilledButton(onPressed: () {}, child: const Text("Join")),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        FilledButton.tonal(onPressed: () {}, child: const Text("WhatsApp Support")),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 18),
-          const Divider(),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Text("© ${DateTime.now().year} Luxe & Gleam Jewels"),
-              const Spacer(),
-              TextButton(onPressed: () {}, child: const Text("Privacy")),
-              TextButton(onPressed: () {}, child: const Text("Terms")),
-              TextButton(onPressed: () {}, child: const Text("Refunds")),
-              TextButton(onPressed: () {}, child: const Text("Cookies")),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TrustChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _TrustChip({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Chip(avatar: Icon(icon, size: 18), label: Text(label));
-  }
-}
-
-class _FooterCol extends StatelessWidget {
-  final String title;
-  final List<String> items;
-  const _FooterCol({required this.title, required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SizedBox(
-      width: 200,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
-          const SizedBox(height: 10),
-          for (final it in items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: InkWell(onTap: () {}, child: Text(it)),
-            ),
-        ],
-      ),
-    );
-  }
-}

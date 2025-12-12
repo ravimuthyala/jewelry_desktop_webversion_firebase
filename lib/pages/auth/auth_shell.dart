@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
-// ✅ Import the file where DesktopHeader + DesktopFooter actually exist.
-// Change this path to your real file.
-// Example: if they live in lib/web_app.dart use:
-import '../../web_app.dart';
+import '../widgets/site_chrome.dart'; // ✅ correct for lib/pages/auth/auth_shell.dart
 
 class AuthShell extends StatelessWidget {
   final String title;
@@ -26,14 +23,12 @@ class AuthShell extends StatelessWidget {
       backgroundColor: cs.surface,
       body: Column(
         children: [
-          const DesktopHeader(),
+          const SiteHeader(),
 
-          // ✅ Body scrolls, footer never overlaps
           Expanded(
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  // Centered page content area
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
                     child: ConstrainedBox(
@@ -73,8 +68,6 @@ class AuthShell extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 18),
-
-                              // ✅ Your Login/Register form widget goes here
                               child,
                             ],
                           ),
@@ -83,8 +76,8 @@ class AuthShell extends StatelessWidget {
                     ),
                   ),
 
-                  // ✅ Full width footer exactly like home page
-                  const DesktopFooter(),
+                  // ✅ footer matches rest of site
+                  const SiteFooter(),
                 ],
               ),
             ),

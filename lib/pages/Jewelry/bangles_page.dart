@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:jewelry_desktop/data/catalog.dart'; // ✅ demoProductDetails()
+// ✅ ProductDetail model
 import 'jewelry_category_base_page.dart';
-import '../../web_app.dart';
 
 class BanglesPage extends StatelessWidget {
   const BanglesPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final all = demoProductDetails();
+    final bangles = all
+        .where((p) => p.category.toLowerCase().contains("bangles"))
+        .toList();
+
     return JewelryCategoryBasePage(
       title: "Bangles",
       subtitle: "Gold finish sets, kadas & stacks — festive-ready in minutes.",
-      heroAsset: "assets/images/bangles.jpg",
-      products: demoProducts(),
+      heroAsset: "images/bangles.jpg",
+      products: bangles,
     );
   }
 }

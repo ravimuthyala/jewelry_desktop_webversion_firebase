@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "140096531064",
+    "project_id": "jewelry-webapp",
+    "storage_bucket": "jewelry-webapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:140096531064:android:360d216f1e210d6f1fdb8d",
+        "android_client_info": {
+          "package_name": "com.example.jewelry_desktop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD49IE3TDA3fSILZ9rz-YW_08sG-EkUlpI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:jewelry_desktop/web_app.dart';
+import 'package:jewelry_desktop/pages/widgets/site_chrome.dart';
+import 'package:jewelry_desktop/data/catalog.dart';
+import 'package:jewelry_desktop/pages/widgets/product_card.dart';
 
 class ShopNewPage extends StatelessWidget {
   const ShopNewPage({super.key});
@@ -10,13 +12,13 @@ class ShopNewPage extends StatelessWidget {
     final cs = theme.colorScheme;
 
     // Uses your new arrivals dataset from web_app.dart:
-    final products = demoNewArrivals();
+    final products = demoProductDetailsNewArrivals();
 
     return Scaffold(
       backgroundColor: cs.surface,
       body: Column(
         children: [
-          const DesktopHeader(),
+          const SiteHeader(),
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
@@ -24,7 +26,7 @@ class ShopNewPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _BreadcrumbRow(
+                    BreadcrumbRow(
                       items: const ["Home", "New Arrivals"],
                       onTap: (i) {
                         Navigator.of(context).popUntil((r) => r.isFirst);
@@ -156,7 +158,7 @@ class ShopNewPage extends StatelessWidget {
                                           childAspectRatio: 0.84,
                                         ),
                                         itemBuilder: (context, i) => ProductCard(
-                                          product: products[i],
+                                          detail: products[i],
                                           tall: true,
                                         ),
                                       );
@@ -196,7 +198,7 @@ class ShopNewPage extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 20),
-                    const DesktopFooter(),
+                    const SiteFooter(),
                   ],
                 ),
               ),
@@ -210,10 +212,10 @@ class ShopNewPage extends StatelessWidget {
 
 /// ---- small widgets ----
 
-class _BreadcrumbRow extends StatelessWidget {
+class BreadcrumbRow extends StatelessWidget {
   final List<String> items;
   final void Function(int index) onTap;
-  const _BreadcrumbRow({required this.items, required this.onTap});
+  const BreadcrumbRow({super.key, required this.items, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
-import '../web_app.dart';
+import 'package:jewelry_desktop/pages/widgets/site_chrome.dart';
+// if you use it elsewhere (optional)
+import 'widgets/product_card.dart';
+import 'package:jewelry_desktop/models/product_detail.dart';
+import 'package:jewelry_desktop/data/catalog.dart'; // ✅ contains demoProductDetails()
+// if ProductCard uses it internally (optional)
+// ✅ only if these types are here
+
 
 class AccessoriesPage extends StatelessWidget {
   const AccessoriesPage({super.key});
@@ -7,34 +14,52 @@ class AccessoriesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final products = demoAccessoriesProducts(); // create in web_app.dart
+
+    // ✅ Single source of truth: ProductDetail list
+    final all = demoProductDetails();
+
+    // ✅ Filter accessories (adjust keywords if your category names differ)
+    final accessories = all.where((p) {
+      final c = p.category.toLowerCase();
+      return c.contains("accessor") ||
+          c.contains("maang") ||
+          c.contains("tikka") ||
+          c.contains("hair") ||
+          c.contains("brooch") ||
+          c.contains("nose") ||
+          c.contains("anklet"); // optional
+    }).toList();
 
     return Scaffold(
       backgroundColor: cs.surface,
       body: Column(
         children: [
-          const DesktopHeader(),
+          const SiteHeader(),
           Expanded(
             child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _Header(
-                      title: "Accessories",
-                      subtitle: "Maang tikka, hair accessories, anklets & more — complete the look.",
-                      asset: "assets/images/accessories.jpg",
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const _Header(
+                          title: "Accessories",
+                          subtitle:
+                              "Maang tikka, hair accessories, anklets & more — complete the look.",
+                          asset: "images/accessories.png",
+                        ),
+                        const SizedBox(height: 16),
+                        _ProductGrid(details: accessories),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    _ProductGrid(products: products),
-                    const SizedBox(height: 20),
-                    const DesktopFooter(),
-                  ],
-                ),
+                  ),
+                  const SiteFooter(),
+                ],
               ),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -43,7 +68,11 @@ class AccessoriesPage extends StatelessWidget {
 
 class _Header extends StatelessWidget {
   final String title, subtitle, asset;
-  const _Header({required this.title, required this.subtitle, required this.asset});
+  const _Header({
+    required this.title,
+    required this.subtitle,
+    required this.asset,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -59,11 +88,18 @@ class _Header extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
-              const SizedBox(height: 8),
-              Text(subtitle, style: theme.textTheme.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
-            ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: theme.textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                Text(subtitle,
+                    style: theme.textTheme.bodyLarge
+                        ?.copyWith(color: cs.onSurfaceVariant)),
+              ],
+            ),
           ),
           const SizedBox(width: 16),
           ClipRRect(
@@ -71,8 +107,12 @@ class _Header extends StatelessWidget {
             child: SizedBox(
               width: 420,
               height: 160,
-              child: Image.asset(asset, fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.image_outlined, size: 54))),
+              child: Image.asset(
+                asset,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    const Center(child: Icon(Icons.image_outlined, size: 54)),
+              ),
             ),
           ),
         ],
@@ -82,25 +122,31 @@ class _Header extends StatelessWidget {
 }
 
 class _ProductGrid extends StatelessWidget {
-  final List<Product> products;
-  const _ProductGrid({required this.products});
+  final List<ProductDetail> details;
+  const _ProductGrid({required this.details});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final cols = c.maxWidth >= 1100 ? 4 : (c.maxWidth >= 780 ? 3 : 2);
-      return GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: products.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: cols,
-          crossAxisSpacing: 14,
-          mainAxisSpacing: 14,
-          childAspectRatio: 0.84,
-        ),
-        itemBuilder: (context, i) => ProductCard(product: products[i], tall: true),
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, c) {
+        final cols = c.maxWidth >= 1100 ? 4 : (c.maxWidth >= 780 ? 3 : 2);
+
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: details.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: cols,
+            crossAxisSpacing: 14,
+            mainAxisSpacing: 14,
+            childAspectRatio: 0.84,
+          ),
+          itemBuilder: (context, i) => ProductCard(
+            detail: details[i], // ✅ this is what enables navigation to PDP
+            tall: true,
+          ),
+        );
+      },
+    );
   }
 }

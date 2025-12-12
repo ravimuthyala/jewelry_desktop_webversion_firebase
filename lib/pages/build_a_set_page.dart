@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import '../web_app.dart'; // DesktopHeader/DesktopFooter, Product, ProductCard
-
+import 'package:jewelry_desktop/pages/widgets/site_chrome.dart';
+import 'package:jewelry_desktop/data/catalog.dart'; // ✅ demoProductDetails()
+import 'widgets/product_card.dart';
+import 'package:jewelry_desktop/models/product_detail.dart';
 enum BuilderStartMode { jewelry, occasion, outfit }
 enum MatchMode { best, budget, upgrade }
 
@@ -12,7 +14,6 @@ class BuildASetPage extends StatefulWidget {
 }
 
 class _BuildASetPageState extends State<BuildASetPage> {
-  // Start modes
   BuilderStartMode startMode = BuilderStartMode.jewelry;
 
   // Filters / picks
@@ -29,40 +30,48 @@ class _BuildASetPageState extends State<BuildASetPage> {
   int step = 0; // 0 necklace, 1 earrings, 2 bangles/add-on
   MatchMode matchMode = MatchMode.best;
 
-  Product? necklace;
-  Product? earrings;
-  Product? bangles;
+  ProductDetail? necklace;
+  ProductDetail? earrings;
+  ProductDetail? bangles;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    // Base lists (you can replace with real category datasets later)
-    final necklaceOptions = _demoNecklaces();
-    final earringOptions = _demoEarrings();
-    final bangleOptions = _demoBangles();
+    // ✅ Use real details dataset (or your catalog later)
+    final all = demoProductDetails();
+
+    // Category pools (simple keyword matching; tune as you like)
+    final necklaceOptions = all.where((p) {
+      final c = p.category.toLowerCase();
+      return c.contains("necklace") || c.contains("choker") || c.contains("haram");
+    }).toList();
+
+    final earringOptions = all.where((p) {
+      final c = p.category.toLowerCase();
+      return c.contains("earring") || c.contains("jhumka") || c.contains("stud");
+    }).toList();
+
+    final bangleOptions = all.where((p) {
+      final c = p.category.toLowerCase();
+      return c.contains("bangle") || c.contains("bracelet") || c.contains("kada") || c.contains("accessor");
+    }).toList();
 
     final total = (necklace?.price ?? 0) + (earrings?.price ?? 0) + (bangles?.price ?? 0);
 
-    // Apply start-mode “pre-filters”
     final effectiveFinish = _effectiveFinish();
     final effectiveBudget = _effectiveBudget();
 
-    // Pick list by step
     final rawList = step == 0
         ? necklaceOptions
         : step == 1
             ? earringOptions
             : bangleOptions;
 
-    // Apply filter + match mode ordering
     final list = _applyAllFiltersAndSort(
       rawList,
-      finish: effectiveFinish,
       budget: effectiveBudget,
-      stone: stone,
-      lightweight: lightweight,
       matchMode: matchMode,
     );
 
@@ -70,7 +79,7 @@ class _BuildASetPageState extends State<BuildASetPage> {
       backgroundColor: cs.surface,
       body: Column(
         children: [
-          const DesktopHeader(),
+          const SiteHeader(),
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
@@ -78,26 +87,20 @@ class _BuildASetPageState extends State<BuildASetPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Top hero header
-                    _TopHero(
-                      onReset: _resetAll,
-                    ),
+                    _TopHero(onReset: _resetAll),
                     const SizedBox(height: 14),
 
-                    // Start mode tabs (all 3 flows)
                     _StartModeTabs(
                       value: startMode,
                       onChanged: (v) {
                         setState(() {
                           startMode = v;
-                          // When switching modes, auto-apply sensible defaults
                           _autoApplyByMode();
                         });
                       },
                     ),
                     const SizedBox(height: 12),
 
-                    // Mode-specific panel
                     if (startMode == BuilderStartMode.occasion) ...[
                       _OccasionPicker(
                         value: occasion,
@@ -116,21 +119,17 @@ class _BuildASetPageState extends State<BuildASetPage> {
                           _autoApplyByMode();
                         }),
                         finish: finish,
-                        onFinishChanged: (v) => setState(() {
-                          finish = v;
-                        }),
+                        onFinishChanged: (v) => setState(() => finish = v),
                       ),
                       const SizedBox(height: 12),
                     ],
 
-                    // Main layout: left content + right preview
                     LayoutBuilder(
                       builder: (context, c) {
                         final showRight = c.maxWidth >= 1050;
                         return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // LEFT
                             Expanded(
                               flex: 7,
                               child: Column(
@@ -169,7 +168,7 @@ class _BuildASetPageState extends State<BuildASetPage> {
                                         : step == 1
                                             ? "Step 2: Select Earrings"
                                             : "Step 3: Select Bangles / Add-on",
-                                    subtitle: "Tap a product to add it to your set.",
+                                    subtitle: "Tap a product to add it to your set. (Card click opens product page.)",
                                     child: LayoutBuilder(
                                       builder: (context, gc) {
                                         final cols = gc.maxWidth >= 980 ? 4 : (gc.maxWidth >= 720 ? 3 : 2);
@@ -181,18 +180,19 @@ class _BuildASetPageState extends State<BuildASetPage> {
                                             crossAxisCount: cols,
                                             crossAxisSpacing: 14,
                                             mainAxisSpacing: 14,
-                                            childAspectRatio: 0.84, // big cards like bestsellers
+                                            childAspectRatio: 0.84,
                                           ),
                                           itemBuilder: (context, i) {
                                             final p = list[i];
-                                            final selected = (step == 0 && necklace?.title == p.title) ||
-                                                (step == 1 && earrings?.title == p.title) ||
-                                                (step == 2 && bangles?.title == p.title);
+                                            final selected = (step == 0 && necklace?.id == p.id) ||
+                                                (step == 1 && earrings?.id == p.id) ||
+                                                (step == 2 && bangles?.id == p.id);
 
                                             return _SelectableProductCard(
-                                              product: p,
+                                              detail: p,
                                               selected: selected,
-                                              onTap: () {
+                                              // ✅ Select without blocking PDP navigation
+                                              onSelect: () {
                                                 setState(() {
                                                   if (step == 0) necklace = p;
                                                   if (step == 1) earrings = p;
@@ -209,7 +209,6 @@ class _BuildASetPageState extends State<BuildASetPage> {
                                 ],
                               ),
                             ),
-
                             if (showRight) ...[
                               const SizedBox(width: 16),
                               Expanded(
@@ -223,7 +222,7 @@ class _BuildASetPageState extends State<BuildASetPage> {
                                   onRemoveNecklace: () => setState(() => necklace = null),
                                   onRemoveEarrings: () => setState(() => earrings = null),
                                   onRemoveBangles: () => setState(() => bangles = null),
-                                  onAddToBag: () {},
+                                  onAddToBag: _addSetToBag,
                                 ),
                               ),
                             ],
@@ -234,7 +233,6 @@ class _BuildASetPageState extends State<BuildASetPage> {
 
                     const SizedBox(height: 18),
 
-                    // If right panel hidden (small width), show preview below
                     LayoutBuilder(builder: (context, c) {
                       if (c.maxWidth >= 1050) return const SizedBox.shrink();
                       return _SetPreviewCard(
@@ -246,12 +244,12 @@ class _BuildASetPageState extends State<BuildASetPage> {
                         onRemoveNecklace: () => setState(() => necklace = null),
                         onRemoveEarrings: () => setState(() => earrings = null),
                         onRemoveBangles: () => setState(() => bangles = null),
-                        onAddToBag: () {},
+                        onAddToBag: _addSetToBag,
                       );
                     }),
 
                     const SizedBox(height: 20),
-                    const DesktopFooter(),
+                    const SiteFooter(),
                   ],
                 ),
               ),
@@ -262,13 +260,29 @@ class _BuildASetPageState extends State<BuildASetPage> {
     );
   }
 
+  void _addSetToBag() {
+    final missing = <String>[];
+    if (necklace == null) missing.add("necklace");
+    if (earrings == null) missing.add("earrings");
+    if (bangles == null) missing.add("bangles/add-on");
+
+    if (missing.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Please select: ${missing.join(", ")}")),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Added set to bag • Total ₹${(necklace!.price + earrings!.price + bangles!.price)}")),
+    );
+  }
+
   // ---------- Mode presets ----------
   void _autoApplyByMode() {
-    // Only sets "smart defaults"—user can still override finish/budget manually.
     if (startMode == BuilderStartMode.jewelry) return;
 
     if (startMode == BuilderStartMode.occasion) {
-      // presets per occasion
       switch (occasion) {
         case "Bridal":
           finish = "Gold";
@@ -310,7 +324,6 @@ class _BuildASetPageState extends State<BuildASetPage> {
     }
 
     if (startMode == BuilderStartMode.outfit) {
-      // outfit presets
       switch (outfitColor) {
         case "Red":
           stone = "White";
@@ -337,19 +350,11 @@ class _BuildASetPageState extends State<BuildASetPage> {
           finish = "Silver";
           break;
       }
-      // keep budget/lightweight as-is, user choice
     }
   }
 
-  String _effectiveFinish() {
-    // We don’t hard-lock. But we can *suggest* by mode.
-    // For now, just return current finish (since user asked integrated).
-    return finish;
-  }
-
-  String _effectiveBudget() {
-    return budget;
-  }
+  String _effectiveFinish() => finish;
+  String _effectiveBudget() => budget;
 
   void _resetAll() {
     setState(() {
@@ -414,10 +419,7 @@ class _TopHero extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: 14),
-          FilledButton.tonal(
-            onPressed: onReset,
-            child: const Text("Start Over"),
-          ),
+          FilledButton.tonal(onPressed: onReset, child: const Text("Start Over")),
         ],
       ),
     );
@@ -512,7 +514,8 @@ class _StartModeTabs extends StatelessWidget {
 
     return Row(
       children: [
-        tab(BuilderStartMode.jewelry, "Start with Jewelry", "Pick necklace → earrings → add-ons", Icons.workspace_premium_outlined),
+        tab(BuilderStartMode.jewelry, "Start with Jewelry", "Pick necklace → earrings → add-ons",
+            Icons.workspace_premium_outlined),
         const SizedBox(width: 12),
         tab(BuilderStartMode.occasion, "Start with Occasion", "Bridal / festive / office looks", Icons.celebration_outlined),
         const SizedBox(width: 12),
@@ -634,10 +637,7 @@ class _OutfitPicker extends StatelessWidget {
           Wrap(
             spacing: 10,
             runSpacing: 10,
-            children: [
-              for (final o in outfitOptions)
-                chip(o, o == outfitColor, () => onOutfitChanged(o)),
-            ],
+            children: [for (final o in outfitOptions) chip(o, o == outfitColor, () => onOutfitChanged(o))],
           ),
           const SizedBox(height: 12),
           Text("Preferred finish", style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w900)),
@@ -645,10 +645,7 @@ class _OutfitPicker extends StatelessWidget {
           Wrap(
             spacing: 10,
             runSpacing: 10,
-            children: [
-              for (final f in finishOptions)
-                chip(f, f == finish, () => onFinishChanged(f)),
-            ],
+            children: [for (final f in finishOptions) chip(f, f == finish, () => onFinishChanged(f))],
           ),
         ],
       ),
@@ -748,7 +745,6 @@ class _FiltersBar extends StatelessWidget {
       required String value,
       required List<String> items,
       required ValueChanged<String> onChanged,
-      required String label,
     }) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -790,19 +786,16 @@ class _FiltersBar extends StatelessWidget {
             children: [
               Text("Filters:", style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w900)),
               dd(
-                label: "Finish",
                 value: finishValue,
                 items: const ["Gold", "Rose gold", "Oxidized", "Silver"],
                 onChanged: onFinishChanged,
               ),
               dd(
-                label: "Budget",
                 value: budgetValue,
                 items: const ["₹0–₹1999", "Under ₹499", "₹500–₹999", "₹1000–₹1999", "₹2000+"],
                 onChanged: onBudgetChanged,
               ),
               dd(
-                label: "Stone",
                 value: stoneValue,
                 items: const ["White", "Emerald", "Ruby", "Pearl", "Multi"],
                 onChanged: onStoneChanged,
@@ -869,18 +862,18 @@ class _MatchTabs extends StatelessWidget {
 
     return Row(
       children: [
-        item(MatchMode.best, "Best Match", "Same finish + vibe"),
+        item(MatchMode.best, "Best Match", "Top-rated picks"),
         const SizedBox(width: 12),
-        item(MatchMode.budget, "Budget Match", "Cheaper alternatives"),
+        item(MatchMode.budget, "Budget Match", "Cheaper first"),
         const SizedBox(width: 12),
-        item(MatchMode.upgrade, "Upgrade", "Heavier / premium picks"),
+        item(MatchMode.upgrade, "Upgrade", "Higher value picks"),
       ],
     );
   }
 }
 
 /// ---------------------------
-/// Step panel + selectable card overlay
+/// Step panel + selectable card
 /// ---------------------------
 class _StepPanel extends StatelessWidget {
   final String title;
@@ -915,10 +908,15 @@ class _StepPanel extends StatelessWidget {
 }
 
 class _SelectableProductCard extends StatelessWidget {
-  final Product product;
+  final ProductDetail detail;
   final bool selected;
-  final VoidCallback onTap;
-  const _SelectableProductCard({required this.product, required this.selected, required this.onTap});
+  final VoidCallback onSelect;
+
+  const _SelectableProductCard({
+    required this.detail,
+    required this.selected,
+    required this.onSelect,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -926,20 +924,20 @@ class _SelectableProductCard extends StatelessWidget {
 
     return Stack(
       children: [
-        Positioned.fill(child: ProductCard(product: product, tall: true)),
-        Positioned.fill(
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(24),
-              onTap: onTap,
-            ),
+        Positioned.fill(child: ProductCard(detail: detail, tall: true)),
+        // ✅ Selection overlay (separate from ProductCard navigation)
+        Positioned(
+          right: 14,
+          bottom: 14,
+          child: FilledButton.tonalIcon(
+            onPressed: onSelect,
+            icon: Icon(selected ? Icons.check_circle_rounded : Icons.add_circle_outline),
+            label: Text(selected ? "Selected" : "Add to set"),
           ),
         ),
         if (selected)
           Positioned(
             left: 12,
-            right: 12,
             top: 12,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -967,9 +965,9 @@ class _SelectableProductCard extends StatelessWidget {
 /// Set preview tray
 /// ---------------------------
 class _SetPreviewCard extends StatelessWidget {
-  final Product? necklace;
-  final Product? earrings;
-  final Product? bangles;
+  final ProductDetail? necklace;
+  final ProductDetail? earrings;
+  final ProductDetail? bangles;
   final int total;
   final String finish;
 
@@ -995,7 +993,7 @@ class _SetPreviewCard extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    Widget slot(String title, Product? p, VoidCallback onRemove) {
+    Widget slot(String title, ProductDetail? p, VoidCallback onRemove) {
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -1013,7 +1011,10 @@ class _SetPreviewCard extends StatelessWidget {
                 color: cs.surfaceContainerHighest,
                 border: Border.all(color: cs.outlineVariant.withOpacity(0.9)),
               ),
-              child: const Icon(Icons.image_outlined),
+              clipBehavior: Clip.antiAlias,
+              child: (p?.images.isNotEmpty ?? false)
+                  ? Image.asset(p!.images.first, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined))
+                  : const Icon(Icons.image_outlined),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -1032,17 +1033,13 @@ class _SetPreviewCard extends StatelessWidget {
               ]),
             ),
             if (p != null)
-              IconButton(
-                onPressed: onRemove,
-                icon: const Icon(Icons.close_rounded),
-                tooltip: "Remove",
-              ),
+              IconButton(onPressed: onRemove, icon: const Icon(Icons.close_rounded), tooltip: "Remove"),
           ],
         ),
       );
     }
 
-    final enabled = necklace != null || earrings != null || bangles != null;
+    final enabled = necklace != null && earrings != null && bangles != null;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -1084,7 +1081,7 @@ class _SetPreviewCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            "Tip: Select necklace first for best finish matching.",
+            "Tip: Click a card to view product details. Use “Add to set” to build the combo.",
             style: theme.textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
@@ -1094,35 +1091,22 @@ class _SetPreviewCard extends StatelessWidget {
 }
 
 /// ---------------------------
-/// Filtering + sorting (simple rules)
+/// Filtering + sorting (budget + mode)
 /// ---------------------------
-List<Product> _applyAllFiltersAndSort(
-  List<Product> list, {
-  required String finish,
+List<ProductDetail> _applyAllFiltersAndSort(
+  List<ProductDetail> list, {
   required String budget,
-  required String stone,
-  required bool lightweight,
   required MatchMode matchMode,
 }) {
-  // NOTE: Your Product model doesn’t store finish/stone/weight.
-  // So we simulate “smart sorting” using rating/price and matchMode.
-  // Later you can add fields like finish/stone/weight and filter properly.
-
-  final filtered = list.where((p) {
-    final priceOk = _budgetAllows(p.price, budget);
-    return priceOk;
-  }).toList();
+  final filtered = list.where((p) => _budgetAllows(p.price, budget)).toList();
 
   filtered.sort((a, b) {
     switch (matchMode) {
       case MatchMode.best:
-        // best: top rated first
         return b.rating.compareTo(a.rating);
       case MatchMode.budget:
-        // budget: cheaper first
         return a.price.compareTo(b.price);
       case MatchMode.upgrade:
-        // upgrade: higher price + high rating
         final sA = (a.price * 1.0) + (a.rating * 1000);
         final sB = (b.price * 1.0) + (b.rating * 1000);
         return sB.compareTo(sA);
@@ -1146,33 +1130,3 @@ bool _budgetAllows(int price, String budget) {
       return true; // ₹0–₹1999
   }
 }
-
-/// ---------------------------
-/// Demo lists for builder (separate)
-/// ---------------------------
-List<Product> _demoNecklaces() => const [
-      Product(title: "Kundan Pearl Choker", subtitle: "Festive • Premium look", price: 1099, mrp: 1899, badge: "Best match", rating: 4.7),
-      Product(title: "Polki Inspired Necklace", subtitle: "Party • Shine finish", price: 999, mrp: 1699, badge: "Trending", rating: 4.6),
-      Product(title: "Minimal Pearl Pendant", subtitle: "Office • Elegant", price: 499, mrp: 999, badge: "Just In", rating: 4.5),
-      Product(title: "Bridal Multilayer Haram", subtitle: "Wedding • Statement", price: 1899, mrp: 2999, badge: "Bridal", rating: 4.9),
-      Product(title: "Temple Necklace Set", subtitle: "Traditional • Gold finish", price: 1299, mrp: 2299, badge: "Festive", rating: 4.6),
-      Product(title: "AD Choker", subtitle: "Party • Sparkle", price: 899, mrp: 1599, badge: "New", rating: 4.6),
-    ];
-
-List<Product> _demoEarrings() => const [
-      Product(title: "Pearl Kundan Studs", subtitle: "Everyday • Lightweight", price: 349, mrp: 799, badge: "New", rating: 4.6),
-      Product(title: "Oxidized Jhumka", subtitle: "Daily wear • Boho", price: 399, mrp: 799, badge: "Hot", rating: 4.7),
-      Product(title: "Temple Earrings (Mini)", subtitle: "Traditional • Daily", price: 449, mrp: 899, badge: "New", rating: 4.6),
-      Product(title: "AD Drop Earrings", subtitle: "Party • Sparkle", price: 599, mrp: 1199, badge: "New Drop", rating: 4.7),
-      Product(title: "Chandbali Earrings", subtitle: "Festive • Statement", price: 699, mrp: 1299, badge: "Trending", rating: 4.6),
-      Product(title: "Pearl Drops", subtitle: "Minimal • Elegant", price: 299, mrp: 699, badge: "Under ₹399", rating: 4.5),
-    ];
-
-List<Product> _demoBangles() => const [
-      Product(title: "Gold Finish Bangles (Set)", subtitle: "2/4 pcs • Festive", price: 699, mrp: 1499, badge: "New", rating: 4.5),
-      Product(title: "Pearl Bracelet", subtitle: "Minimal • Elegant", price: 499, mrp: 999, badge: "Just In", rating: 4.4),
-      Product(title: "Oxidized Kada", subtitle: "Statement • Boho", price: 549, mrp: 1099, badge: "Trending", rating: 4.6),
-      Product(title: "Maang Tikka Add-on", subtitle: "Bridal • Photo-ready", price: 399, mrp: 799, badge: "New", rating: 4.4),
-      Product(title: "Bangle Stack (6 pcs)", subtitle: "Wedding • Set", price: 999, mrp: 1799, badge: "Bestseller", rating: 4.7),
-      Product(title: "Adjustable Ring Add-on", subtitle: "Minimal • Daily", price: 199, mrp: 499, badge: "Under ₹299", rating: 4.3),
-    ];
